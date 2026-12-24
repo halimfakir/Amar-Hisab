@@ -1,24 +1,21 @@
 name: Build Offline APK
 ​on:
 push:
-branches: [ "main" ]
+branches: ["main"]
 workflow_dispatch:
 ​jobs:
 build-apk:
 runs-on: ubuntu-latest
-​steps:
-- name: Checkout code
-uses: actions/checkout@v4
-​- name: Setup Node.js
-uses: actions/setup-node@v4
+steps:
+- uses: actions/checkout@v4
+- uses: actions/setup-node@v4
 with:
 node-version: '20'
-​- name: Setup Java 17
-uses: actions/setup-java@v4
+- uses: actions/setup-java@v4
 with:
-java-version: '17'
+java-version: '21'
 distribution: 'temurin'
-​- name: Prepare www folder and Capacitor
+- name: Prepare and Build APK
 run: |
 mkdir -p www
 cp index.html www/index.html
@@ -26,13 +23,9 @@ npm init -y
 npm install @capacitor/core @capacitor/cli @capacitor/android
 npx cap init "Amar Hisab" "com.halim.amarhisab" --web-dir=www
 npx cap add android
-npx cap sync
-​- name: Build Debug APK
-run: |
-cd android
-chmod +x gradlew
-./gradlew assembleDebug
-​- name: Upload APK
+npx cap sync android
+cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+- name: Upload APK
 uses: actions/upload-artifact@v4
 with:
 name: Amar-Hisab-APK
